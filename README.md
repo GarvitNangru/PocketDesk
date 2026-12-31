@@ -73,10 +73,10 @@ An allowed device has full control of the PC, so treat it like a key to it.
 - No sound.
 - Used with a Galaxy S25 Ultra in Chrome. iPads were the original target but have not been tested with this version.
 
-## Development
+## Contributing
 
-`App\PocketDesk.exe --inputtest` checks pen input (`--touch`, `--keys`, `--field` and `--rel` check the others).
-The logo is `src\logo.svg`.
+Improvements are welcome: bug reports, ideas and pull requests. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to start and
+what would help most.
 
 ## Credits
 
