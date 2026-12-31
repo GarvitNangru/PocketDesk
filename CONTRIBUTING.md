@@ -8,6 +8,11 @@ Everyone is welcome to improve PocketDesk, whether that is a bug report, an idea
 and browser you used, and add the matching lines from `App\data\log.txt`. Remove names and addresses from them first, and
 never post the other files in `App\data`.
 
+## Report a security hole
+
+Please do not open a public issue for it. [Report it privately](https://github.com/GarvitNangru/PocketDesk/security/advisories/new)
+instead, so it can be fixed before everyone knows about it.
+
 ## Change the code
 
 1. Fork the repository and make a branch.
