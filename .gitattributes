@@ -1,0 +1,3 @@
+* text=auto
+# The driver is checked byte for byte before it is installed.
+src/driver/* -text

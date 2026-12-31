@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PocketDesk">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>PocketDesk</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<canvas id="screen"></canvas>
+<textarea id="kb" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Keyboard input for the PC"></textarea>
+
+<div id="bar" class="bar">
+  <button data-hold="ctrl" title="Tap to lock, hold for a moment">Ctrl</button>
+  <button data-hold="shift">Shift</button>
+  <button data-hold="alt">Alt</button>
+  <button data-action="scroll" id="scrollBtn" title="One finger turns the mouse wheel">Scroll</button>
+  <hr>
+  <button data-combo="ctrl+z">Undo</button>
+  <button data-combo="ctrl+shift+z">Redo</button>
+  <hr>
+  <button class="draw" data-combo="f" title="Blender: brush radius">Size</button>
+  <button class="draw" data-combo="shift+f" title="Blender: brush strength">Strength</button>
+  <button class="draw" data-toggle="eraser" title="Pen acts as eraser end">Eraser</button>
+  <button class="draw" data-action="mode" id="modeBtn" title="Ignore fingers">Pen only</button>
+  <hr class="draw">
+  <button data-action="keyboard" id="kbBtn" title="Show or hide the keyboard">Keys</button>
+  <button data-action="game" id="gameBtn" title="Game controls">Game</button>
+  <button data-action="settings" aria-label="Settings">⚙︎</button>
+  <button data-action="collapse" id="collapseBtn" aria-label="Hide toolbar">‹</button>
+  <button data-action="disconnect" class="leave">Disconnect</button>
+</div>
+<button id="barHandle" class="handle" hidden aria-label="Show toolbar">›</button>
+
+<!-- floating keyboard: opens by itself when a text field is selected on the PC; drag it by the top bar -->
+<div id="fkb" class="fkb" hidden>
+  <div id="fkbBar" class="fkb-bar">
+    <div class="fkb-tabs">
+      <button type="button" data-kbmode="keys">Keys</button>
+      <button type="button" data-kbmode="write">Write</button>
+    </div>
+    <span class="grip"></span>
+    <button id="fkbClose" type="button" aria-label="Close keyboard">✕</button>
+  </div>
+  <div id="fkbEcho" class="fkb-echo" aria-hidden="true"></div>
+  <div id="fkbKeys" class="fkb-keys"></div>
+  <!-- handwriting: the tablet's own recognition (iPad Scribble, S Pen to text, Gboard) turns writing into text here -->
+  <div id="fkbWrite" class="fkb-write" hidden>
+    <textarea id="fkbPad" class="fkb-pad" autocapitalize="sentences" autocomplete="off" spellcheck="false"
+      placeholder="Write here with the pen" aria-label="Handwriting area"></textarea>
+    <div class="fkb-row" id="fkbWriteKeys">
+      <button type="button" class="fn" data-w="space" style="flex-grow:3">space</button>
+      <button type="button" class="fn" data-w="back">⌫</button>
+      <button type="button" class="fn" data-w="enter">↵</button>
+      <button type="button" class="fn" data-w="clear" title="Clear this area (does not change the PC)">Clear</button>
+      <button type="button" class="fn" data-w="keys" style="flex-grow:1.4">⌨ Keys</button>
+    </div>
+  </div>
+</div>
+
+<!-- game controls: keys are held while your finger is on them, the stick moves the mouse -->
+<div id="game" class="game" hidden>
+  <div id="gpKeys" class="gp-keys">
+    <div class="gp-row"><button data-gk="q">Q</button><button data-gk="w">W</button><button data-gk="e">E</button><button data-gk="r">R</button></div>
+    <div class="gp-row"><button data-gk="a">A</button><button data-gk="s">S</button><button data-gk="d">D</button><button data-gk="f">F</button></div>
+    <div class="gp-row"><button data-gk="shift" class="w2">Shift</button><button data-gk="ctrl">Ctrl</button><button data-gk="space" class="w2">Space</button></div>
+    <div class="gp-row small"><button data-gk="1">1</button><button data-gk="2">2</button><button data-gk="3">3</button><button data-gk="4">4</button><button data-gk="tab">Tab</button><button data-gk="esc">Esc</button></div>
+  </div>
+  <div class="gp-right">
+    <div class="gp-mouse"><button data-gm="left">Left click</button><button data-gm="right">Right click</button></div>
+    <div id="gpStick" class="gp-stick" aria-label="Joystick: moves the mouse"><div id="gpKnob" class="gp-knob"></div></div>
+  </div>
+</div>
+
+<div id="overlay" class="overlay">
+  <div class="card">
+    <div id="ovTitle" class="title">Connecting…</div>
+    <div id="ovText" class="text"></div>
+  </div>
+</div>
+
+<div id="stats" class="stats" hidden></div>
+
+<div id="settings" class="settings" hidden>
+  <div class="panel">
+    <h2>Settings</h2>
+
+    <label class="row" id="rowMonitor">PC monitor
+      <select id="setMonitor">
+        <option value="off">Turns off, screen fits this device</option>
+        <option value="on">Stays on, same picture on both</option>
+      </select>
+    </label>
+
+    <label class="row">Fingers
+      <select id="setFingers">
+        <option value="touch">Touch screen</option>
+        <option value="scroll">Scroll with one finger</option>
+        <option value="off">Pen only</option>
+      </select>
+    </label>
+
+    <label class="row">Pressure
+      <span class="slider"><small>light touch</small><input id="setGamma" type="range" min="0.4" max="2.5" step="0.05"><small>firm</small></span>
+    </label>
+    <canvas id="curve" width="160" height="90" class="curve"></canvas>
+
+    <label class="row">Keyboard size
+      <span class="slider"><small>small</small><input id="setKbSize" type="range" min="0.7" max="1.3" step="0.05"><small>large</small></span>
+    </label>
+
+    <label class="row">Joystick speed
+      <span class="slider"><small>slow</small><input id="setStick" type="range" min="4" max="40" step="1"><small>fast</small></span>
+    </label>
+
+    <label class="row">Quality
+      <select id="setBr">
+        <option value="10">10 Mbps (weak Wi-Fi)</option>
+        <option value="20">20 Mbps</option>
+        <option value="30">30 Mbps</option>
+        <option value="50">50 Mbps (sharpest)</option>
+      </select>
+    </label>
+
+    <label class="row">Frame rate
+      <select id="setFps">
+        <option value="30">30 fps</option>
+        <option value="60">60 fps</option>
+      </select>
+    </label>
+
+    <label class="row">Toolbar side
+      <select id="setSide">
+        <option value="left">Left</option>
+        <option value="right">Right</option>
+      </select>
+    </label>
+
+    <label class="row check"><input id="setAutoKb" type="checkbox"> Open the keyboard by itself when a text field is selected on the PC</label>
+    <label class="row check"><input id="setDraw" type="checkbox"> Show the drawing buttons (eraser, pen only, Blender brush size and strength)</label>
+    <label class="row check"><input id="setStats" type="checkbox"> Show speed and delay</label>
+
+    <p class="hint">Fingers work like a touch screen on the PC. Drag two fingers to scroll programs that need a mouse wheel, or tap
+      <b>Scroll</b> to do it with one finger; tapping and press-and-hold still work then.
+      While the pen is on or just above the screen, fingers are ignored so your hand can rest.
+      Keys: floating keyboard, drag it by its top bar; 🌐 opens the device's own keyboard (other languages, emoji, dictation).
+      A keyboard attached to the device works too (⌘ acts as Ctrl). Game: hold keys with one hand, steer the mouse with the stick.
+      Ctrl / Shift / Alt on the toolbar: tap to lock, hold for a moment.</p>
+
+    <div class="buttons">
+      <button id="setReconnect">Reconnect</button>
+      <button id="setClose" class="primary">Done</button>
+    </div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
